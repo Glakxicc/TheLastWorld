@@ -544,6 +544,56 @@ footer {
   border-top: 3px solid;
 }
 
+/* Copyright et liens légaux sur une même ligne */
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.footer-copyright {
+  margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-size: 14px;
+}
+
+.footer-links a {
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-links a:hover,
+.footer-links a.active {
+  color: var(--color-accent);
+}
+
+/* Séparateur placé hors du lien : il n'est ni souligné ni cliquable */
+.footer-links a + a::before {
+  content: "·";
+  position: absolute;
+  left: -0.95rem;
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+.credit {
+  margin: 0.5rem 0 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.credit small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 /* --- Responsive --- */
 
 @media (max-width: 1470px) {
