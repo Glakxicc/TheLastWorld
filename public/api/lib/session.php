@@ -4,6 +4,7 @@
 declare(strict_types=1);
 
 const SESSION_LIFETIME = 30 * 24 * 3600;
+const SESSION_COOKIE = 'tlw_session';
 
 function startSession(): void
 {
@@ -21,20 +22,39 @@ function startSession(): void
     ini_set('session.gc_maxlifetime', (string) SESSION_LIFETIME);
     ini_set('session.use_strict_mode', '1');
 
-    session_name('tlw_session');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+
+    session_name(SESSION_COOKIE);
     session_set_cookie_params([
         'lifetime' => SESSION_LIFETIME,
         'path' => '/',
-        'secure' => isHttps(),
+        'secure' => sessionCookieSecure(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
     session_start();
 }
 
+/** En ligne, le cookie n'est jamais envoyé hors HTTPS, même si l'hébergeur ne signale pas HTTPS à PHP. */
+function sessionCookieSecure(): bool
+{
+    return isHttps() || !in_array(PHP_SAPI, ['cli', 'cli-server'], true);
+}
+
+/** Le visiteur a déjà un cookie de session (sinon inutile d'en créer un pour lire la session). */
+function hasSessionCookie(): bool
+{
+    return isset($_COOKIE[SESSION_COOKIE]) && is_string($_COOKIE[SESSION_COOKIE]);
+}
+
 /** Joueur connecté, ou null. Un joueur retiré de la whitelist est déconnecté. */
 function currentPlayer(): ?array
 {
+    // Visiteur sans cookie : pas de session créée, donc aucun cookie déposé (voir page Cookies)
+    if (session_status() !== PHP_SESSION_ACTIVE && !hasSessionCookie()) {
+        return null;
+    }
     startSession();
     $playerId = $_SESSION['player_id'] ?? null;
     if ($playerId === null) {
@@ -70,5 +90,5 @@ function logout(): void
     startSession();
     $_SESSION = [];
     session_destroy();
-    setcookie('tlw_session', '', ['expires' => 1, 'path' => '/', 'secure' => isHttps(), 'httponly' => true, 'samesite' => 'Lax']);
+    setcookie(SESSION_COOKIE, '', ['expires' => 1, 'path' => '/', 'secure' => sessionCookieSecure(), 'httponly' => true, 'samesite' => 'Lax']);
 }

@@ -14,7 +14,7 @@ $skinUrl = trim((string) ($body['skin_url'] ?? ''));
 
 if ($skinUrl !== '') {
     $scheme = parse_url($skinUrl, PHP_URL_SCHEME);
-    if (!in_array($scheme, ['http', 'https'], true) || !filter_var($skinUrl, FILTER_VALIDATE_URL) || strlen($skinUrl) > 256) {
+    if ($scheme !== 'https' || !filter_var($skinUrl, FILTER_VALIDATE_URL) || strlen($skinUrl) > 256) {
         fail(400, 'Lien du skin invalide (adresse commençant par https://).');
     }
 }

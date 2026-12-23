@@ -1,0 +1,14 @@
+Modpack du launcher TheLastWorld
+================================
+
+Ce dossier a la même organisation que le dossier du jeu côté joueur :
+
+  modpack/mods/      les mods client (.jar), les mêmes que le serveur Mohist
+  modpack/config/    (facultatif) les configs à imposer aux joueurs
+  ...                tout autre dossier est copié tel quel
+
+À chaque « Jouer », le launcher télécharge les fichiers nouveaux ou modifiés et supprime
+de mods/ les fichiers qui ne sont plus ici. Pour mettre à jour le modpack : déposer ou
+retirer les fichiers ici (FTP IONOS), rien d'autre à faire.
+
+Les fichiers posés directement dans modpack/ (comme celui-ci) ne sont pas envoyés.

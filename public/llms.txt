@@ -1,0 +1,25 @@
+# TheLastWorld
+
+> TheLastWorld est un serveur Minecraft Java Edition roleplay (RP strict, immersion totale) sur le thème de la survie après une apocalypse zombie. Le serveur tourne en 1.12.2 avec Forge et un modpack, installé par le launcher TheLastWorld. L'accès se fait sur candidature (whitelist) validée par le staff. Projet de fans, non officiel : non approuvé par Mojang ni Microsoft.
+
+## Univers
+
+- [Lore](https://www.thelastworld.fr/pages/lore.html) : le 12 juin 2013, le virus expérimental Nécro-X, conçu pour soigner les maladies mentales, s'échappe d'un laboratoire gouvernemental. Il transforme la majorité de la population en « Monstres Pâles » (les Pâles) ; en un mois, les nations s'effondrent. Le jeu se déroule 21 ans plus tard, parmi les survivants.
+- [Accueil et synopsis](https://www.thelastworld.fr/) : présentation, bande-annonce et questions fréquentes.
+
+## Rejoindre le serveur
+
+- [Nous rejoindre](https://www.thelastworld.fr/pages/joinus.html) : formulaire de candidature (pseudo et identifiant Discord, âge, personnage RP : nom, âge, lieu de naissance, expérience RP, histoire). Le staff accepte ou refuse la candidature sur Discord.
+- Après acceptation : connexion au site avec Discord, espace joueur, téléchargement du launcher (Java requis), liaison du compte Minecraft avec un code donné par le serveur.
+- Un compte Minecraft officiel (Microsoft) est nécessaire : le launcher TheLastWorld passe par le launcher Minecraft officiel.
+- [Discord du serveur](https://discord.gg/pVRKZFzABT)
+
+## Actualités
+
+- [Actus et devlogs](https://www.thelastworld.fr/pages/actus.html) : nouvelles du serveur et journaux de développement.
+- [Chaîne YouTube](https://www.youtube.com/channel/UCitpLqI-Hp727HKJKPHxCLg)
+
+## Informations légales
+
+- [Mentions légales, confidentialité et cookies](https://www.thelastworld.fr/pages/mentions-legales.html)
+- Contact : contact@thelastworld.fr

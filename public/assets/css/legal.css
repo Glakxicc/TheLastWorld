@@ -1,7 +1,7 @@
 /* --- Mentions légales --- */
 
 .hero--legal {
-  --hero-bg: url("../images/form-background3.png");
+  --hero-bg: url("../images/form-background3.webp");
 }
 
 .main-legal {
@@ -57,4 +57,23 @@
 /* Champs à compléter : à retirer une fois remplis */
 .todo {
   color: var(--color-accent);
+}
+
+.legal-section h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 20px;
+  font-weight: 10;
+  color: var(--color-accent);
+}
+
+.legal-section a,
+.legal-toc a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-toc ol {
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.8;
 }

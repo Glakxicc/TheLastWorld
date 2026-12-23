@@ -1,4 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap");
+/* Police auto-hébergée (SIL Open Font License, voir assets/fonts/OFL.txt) : aucune requête vers Google */
+@font-face {
+  font-family: "Black Ops One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/black-ops-one.woff2") format("woff2");
+}
 
 /* --- Variables --- */
 
@@ -15,6 +22,11 @@
 }
 
 /* --- Base --- */
+
+/* Un élément masqué par le JS le reste, même si sa classe fixe un display */
+[hidden] {
+  display: none !important;
+}
 
 * {
   cursor: url("../cursor/cursor.png"), auto;
@@ -52,8 +64,8 @@ a:hover {
 }
 
 .separator {
-  align-self: center;
-  width: 99.8%;
+  box-sizing: border-box;
+  width: 100%;
   border: 2px solid;
 }
 
@@ -71,6 +83,7 @@ a:hover {
 }
 
 .site-title {
+  display: block;
   margin: 0 var(--gutter) 0 0;
   font-size: 32px;
   transition: color var(--transition);
@@ -129,19 +142,19 @@ a:hover {
 }
 
 .hero--home {
-  --hero-bg: url("../images/home-background.png");
+  --hero-bg: url("../images/home-background.webp");
 }
 .hero--actus {
-  --hero-bg: url("../images/actus-background.png");
+  --hero-bg: url("../images/actus-background.webp");
 }
 .hero--lore {
-  --hero-bg: url("../images/lore-background.png");
+  --hero-bg: url("../images/lore-background.webp");
 }
 .hero--joinus {
-  --hero-bg: url("../images/form-background1.png");
+  --hero-bg: url("../images/form-background1.webp");
 }
 .hero--dashboard {
-  --hero-bg: url("../images/form-background2.png");
+  --hero-bg: url("../images/form-background2.webp");
 }
 
 .hero-left {
@@ -151,17 +164,18 @@ a:hover {
   margin-right: auto;
 }
 
-.hero-left h2,
-.hero-left h3 {
+.hero-left h1,
+.hero-left .hero-tagline {
   margin: 0 0 0 var(--gutter);
+  font-weight: 10;
 }
 
-.hero-left h2 {
+.hero-left h1 {
   border-bottom: 2px solid;
   font-size: 64px;
 }
 
-.hero-left h3 {
+.hero-left .hero-tagline {
   border-top: 2px solid;
   padding-top: 10px;
   font-size: 24px;
@@ -169,8 +183,9 @@ a:hover {
 
 .hero-right {
   display: flex;
-  flex-flow: column wrap;
+  flex-direction: column;
   justify-content: flex-end;
+  max-width: calc(100% - 2 * var(--gutter));
   margin: var(--gutter);
   font-size: 32px;
 }
@@ -180,6 +195,7 @@ a:hover {
   display: flex;
   justify-content: center;
   width: 720px;
+  max-width: 100%;
   height: 90px;
   border-radius: 23px;
   background-color: #303030c4;
@@ -219,8 +235,9 @@ a:hover {
   align-items: center;
 }
 
-.hero-title > h2 {
-  margin-left: var(--gutter);
+.hero-title > h1 {
+  margin: 0.83em 0 0.83em var(--gutter);
+  font-weight: 10;
   border-bottom: 4px solid;
   font-size: 64px;
 }
@@ -232,7 +249,8 @@ a:hover {
   display: flex;
   flex-flow: row wrap;
   gap: 0.5rem;
-  margin: var(--gutter) 0 auto 35rem;
+  right: 26px;
+  margin: var(--gutter) 0 auto;
   --icon-size: 50px;
 }
 
@@ -244,6 +262,7 @@ a:hover {
 
 .social-links img {
   width: var(--icon-size);
+  height: auto;
   transition: width var(--transition);
 }
 
@@ -263,25 +282,24 @@ main {
   margin: 2rem var(--gutter) 0;
 }
 
-/* Accueil */
+/* Accueil : synopsis et vidéo côte à côte, questions fréquentes en dessous */
 
+.main-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Le lien est sur la ligne du titre, ou passe dessous s'il manque de place */
 .synopsis {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  max-width: 50%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .synopsis h2 {
   margin: 0;
   font-size: 64px;
-}
-
-.synopsis a,
-.synopsis p {
-  position: relative;
-  top: -1.5rem;
-  margin: 0;
 }
 
 .synopsis a {
@@ -290,6 +308,8 @@ main {
 }
 
 .synopsis p {
+  flex-basis: 100%;
+  margin: 0;
   padding-top: 0.5rem;
   border-top: 3px solid;
   text-align: justify;
@@ -304,8 +324,52 @@ main {
 
 .video-zone video {
   margin-left: auto;
-  width: fit-content;
+  max-width: 100%;
   height: auto;
+}
+
+/* Questions fréquentes */
+
+.faq {
+  grid-column: 1 / -1;
+  max-width: 900px;
+}
+
+.faq h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 40px;
+}
+
+.faq details {
+  border-top: 2px solid var(--color-border-soft);
+  padding: 0.75rem 0;
+}
+
+.faq summary {
+  font-size: 20px;
+}
+
+.faq summary:hover {
+  color: var(--color-accent);
+}
+
+.faq details p {
+  margin: 0.75rem 0 0;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.faq a {
+  text-decoration: underline;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Actus */
@@ -451,10 +515,11 @@ main {
 }
 .news--left .news-item h3,
 .news--left .news-item p {
-  margin-left: 1rem;
+  margin: 0 1rem;
 }
 .news--left .news-item a {
-  margin-left: 32.5rem;
+  align-self: flex-end;
+  margin: 0.25rem 1rem 0.5rem;
 }
 
 .news--right {
@@ -468,10 +533,11 @@ main {
 }
 .news--right .news-item h3,
 .news--right .news-item p {
-  margin-right: 1rem;
+  margin: 0 1rem;
 }
 .news--right .news-item a {
-  margin-right: 32.5rem;
+  align-self: flex-start;
+  margin: 0.25rem 1rem 0.5rem;
 }
 
 /* --- Forms --- */
@@ -514,6 +580,7 @@ select {
   box-sizing: border-box;
   width: 100%;
   height: 56px;
+  padding: 0 10px;
   border: 1px solid #000;
   border-radius: 4px;
   background-color: #2b2b2b;
@@ -530,16 +597,15 @@ input::placeholder {
 
 textarea {
   height: 125px;
+  padding: 10px;
   overflow-y: auto;
 }
 
 /* --- Footer --- */
 
 footer {
-  position: relative;
-  left: var(--gutter);
   width: fit-content;
-  margin: 2rem 0 1rem;
+  margin: 2rem var(--gutter) 1rem;
   padding: 10px 0 0;
   border-top: 3px solid;
 }
@@ -598,7 +664,7 @@ footer {
 
 @media (max-width: 1470px) {
   .navlink a {
-    font-size: 60%;
+    font-size: 20px;
   }
 
   .site-title {
@@ -610,16 +676,210 @@ footer {
   }
 }
 
-/* --- Mobile notice --- */
+@media (max-width: 1100px) {
+  .site-title {
+    margin-right: 2rem;
+    font-size: 20px;
+  }
 
-.desktop-only {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100dvh;
+  .navlink {
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .navlink a {
+    font-size: 16px;
+  }
+
+  .main-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Accessibilité --- */
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-accent);
+  color: #000;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Chargement (squelettes) ---
+   .skeleton : bloc gris animé qui tient la place d'un contenu pas encore chargé. */
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.skeleton,
+.skeleton-line {
+  border-radius: 4px;
+  background: linear-gradient(90deg, #2c2c2c 25%, #3a3a3a 50%, #2c2c2c 75%) 0 0 / 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.skeleton-line {
+  display: block;
+  height: 0.9em;
+  margin: 0.6em 0;
+}
+
+.skeleton-line--title {
+  width: 40%;
+  height: 1.3em;
+}
+
+.skeleton-line--short {
+  width: 60%;
+}
+
+.news-item.is-skeleton {
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+/* Liste vide après chargement */
+.empty-state {
   margin: 0;
-  padding: 0 1rem;
-  text-align: center;
-  font-size: large;
+  padding: 1rem;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+/* --- Petits écrans : bandeau d'information (le contenu reste lisible) --- */
+
+.mobile-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-surface);
+  border-bottom: 2px solid var(--color-accent);
+  font-size: 14px;
+}
+
+.mobile-notice p {
+  margin: 0;
+}
+
+.mobile-notice button {
+  flex-shrink: 0;
+  height: auto;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  .navbar {
+    flex-direction: column;
+    height: auto;
+    padding: 0.75rem 0;
+  }
+
+  .site-title {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .navlink {
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0 0;
+    padding: 0 1rem;
+  }
+
+  .navlink a {
+    font-size: 16px;
+  }
+
+  .hero--large,
+  .hero--compact {
+    height: auto;
+    min-height: 10rem;
+    padding: 1.5rem 0;
+  }
+
+  .hero-left h1,
+  .hero-title > h1,
+  .synopsis h2 {
+    font-size: 36px;
+  }
+
+  .hero-left .hero-tagline {
+    font-size: 18px;
+  }
+
+  .hero-right {
+    margin: 1rem var(--gutter);
+    font-size: 18px;
+  }
+
+  .status-card {
+    flex-direction: column;
+    align-items: center;
+    width: auto;
+    height: auto;
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  .social-links,
+  .social-links--title {
+    position: static;
+    margin: 0.5rem 0 0;
+    --icon-size: 40px;
+  }
+
+  .hero-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-title .social-links--title {
+    margin-left: var(--gutter);
+  }
+
+  .news {
+    font-size: 32px;
+  }
+
+  .news-item {
+    width: 100%;
+  }
+
+  .main-actus > .news {
+    width: 100%;
+  }
 }

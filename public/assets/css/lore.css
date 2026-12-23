@@ -3,6 +3,7 @@
 }
 
 .chapter {
+  box-sizing: border-box;
   width: 100%;
   height: fit-content;
   margin: 0;
@@ -12,13 +13,13 @@
 }
 
 .chapter--1 {
-  --chapter-bg: url("../images/lore1.png");
+  --chapter-bg: url("../images/lore1.webp");
 }
 .chapter--2 {
-  --chapter-bg: url("../images/lore2.png");
+  --chapter-bg: url("../images/lore2.webp");
 }
 .chapter--3 {
-  --chapter-bg: url("../images/lore3.png");
+  --chapter-bg: url("../images/lore3.webp");
 }
 
 .chapter h2 {
@@ -41,4 +42,14 @@
 .chapter p {
   width: 50%;
   text-align: left;
+}
+
+@media (max-width: 768px) {
+  .chapter p {
+    width: 100%;
+  }
+
+  .chapter h2 {
+    font-size: 2rem;
+  }
 }

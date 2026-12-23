@@ -3,12 +3,32 @@
 
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 const SERVER_STATUSES = [
     'open' => '🟢 Ouvert',
     'closed' => '🔴 Fermé',
 ];
+
+// Statuts d'une candidature
+const APPLICATION_STATUSES = [
+    'pending' => 'En attente',
+    'accepted' => 'Acceptée',
+    'refused' => 'Refusée',
+];
+
+// Une candidature traitée (acceptée ou refusée) est supprimée de la base après ce délai (RGPD,
+// voir la page mentions légales). expires_at est fixé au moment de la décision.
+const APPLICATION_RETENTION = '+6 months';
+
+// Fréquence maximale de la purge (elle tourne pendant une requête, pas de tâche planifiée sur IONOS)
+const PURGE_INTERVAL = 3600; // secondes
+const PURGE_BATCH = 10; // candidatures supprimées par passage (limite de débit de Discord)
+
+// Compte joueur sans aucune activité (site, launcher, serveur Minecraft) depuis ce délai : supprimé
+// avec ses données (RGPD, voir la page mentions légales). Le joueur doit alors recandidater.
+const PLAYER_INACTIVITY = '-1 year';
+const PLAYER_PURGE_BATCH = 50;
 
 function db(): PDO
 {
@@ -36,6 +56,8 @@ function db(): PDO
     }
 
     migrate($pdo);
+    purgeExpiredApplications($pdo);
+    purgeInactivePlayers($pdo);
     return $pdo;
 }
 
@@ -171,10 +193,173 @@ function migrate(PDO $pdo): void
         )$engine");
     }
 
+    // v7 : date de suppression des candidatures traitées (conservation limitée à 6 mois)
+    if ($version < 7) {
+        addColumn($pdo, 'applications', 'expires_at VARCHAR(32) NULL');
+        // Candidatures déjà traitées : 6 mois à partir de la décision (ou de l'envoi si la date manque)
+        $reviewed = $pdo->query(
+            "SELECT id, reviewed_at, created_at FROM applications WHERE status <> 'pending' AND expires_at IS NULL",
+        )->fetchAll();
+        $update = $pdo->prepare('UPDATE applications SET expires_at = ? WHERE id = ?');
+        foreach ($reviewed as $row) {
+            $update->execute([applicationExpiry($row['reviewed_at'] ?: $row['created_at']), $row['id']]);
+        }
+    }
+
     setSetting('schema_version', (string) SCHEMA_VERSION, $pdo);
     if (getSetting('server_status', null, $pdo) === null) {
         setSetting('server_status', 'open', $pdo);
     }
+}
+
+/** Date de suppression d'une candidature traitée à la date $reviewedAt (format de now()). */
+function applicationExpiry(string $reviewedAt): string
+{
+    return (new DateTimeImmutable($reviewedAt))
+        ->setTimezone(new DateTimeZone('UTC'))
+        ->modify(APPLICATION_RETENTION)
+        ->format('c');
+}
+
+/**
+ * Supprime les candidatures acceptées ou refusées dont la durée de conservation est dépassée :
+ * la ligne dans la base et l'embed posté par le bot dans le salon du staff.
+ * Lancée au plus une fois par heure, PURGE_BATCH candidatures à la fois ; une erreur ne bloque
+ * jamais la requête en cours. Les candidatures en attente ne sont pas concernées.
+ * Ignorée quand SKIP_PURGE est défini (interactions Discord, qui doivent répondre en moins de 3 s).
+ */
+function purgeExpiredApplications(PDO $pdo): void
+{
+    if (defined('SKIP_PURGE')) {
+        return;
+    }
+    try {
+        $last = (int) getSetting('applications_purged_at', '0', $pdo);
+        if (time() - $last < PURGE_INTERVAL) {
+            return;
+        }
+        setSetting('applications_purged_at', (string) time(), $pdo);
+
+        $statement = $pdo->prepare(
+            "SELECT id, discord_message_id FROM applications
+             WHERE status IN ('accepted', 'refused') AND expires_at IS NOT NULL AND expires_at < ?
+             ORDER BY expires_at LIMIT " . PURGE_BATCH,
+        );
+        $statement->execute([now()]);
+        $delete = $pdo->prepare('DELETE FROM applications WHERE id = ?');
+
+        foreach ($statement->fetchAll() as $application) {
+            // Si Discord ne répond pas, la candidature est gardée et retentée à la purge suivante
+            if (!deleteApplicationMessage($application['discord_message_id'] ?? null)) {
+                continue;
+            }
+            $delete->execute([$application['id']]);
+        }
+    } catch (Throwable $err) {
+        error_log('db.php : purge des candidatures impossible : ' . $err->getMessage());
+    }
+}
+
+/**
+ * Supprime les comptes joueurs inactifs depuis PLAYER_INACTIVITY, et les statistiques des comptes
+ * Minecraft jamais liés qui ne sont plus venus sur le serveur depuis ce délai.
+ * Activité = la plus récente de : connexion au site, utilisation du launcher, dernière connexion au
+ * serveur Minecraft, ajout à la whitelist, création du compte.
+ * Comme la purge des candidatures : au plus une fois par heure, jamais bloquante, ignorée avec SKIP_PURGE.
+ */
+function purgeInactivePlayers(PDO $pdo): void
+{
+    if (defined('SKIP_PURGE')) {
+        return;
+    }
+    try {
+        $last = (int) getSetting('players_purged_at', '0', $pdo);
+        if (time() - $last < PURGE_INTERVAL) {
+            return;
+        }
+        setSetting('players_purged_at', (string) time(), $pdo);
+        $limit = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify(PLAYER_INACTIVITY)->format('c');
+
+        $players = $pdo->query(
+            'SELECT players.id, players.mc_uuid, players.last_login_at, players.whitelisted_at, players.created_at,
+                    stats.last_seen, (SELECT MAX(last_used_at) FROM launcher_tokens WHERE player_id = players.id) AS launcher_used_at
+             FROM players LEFT JOIN player_stats stats ON stats.mc_uuid = players.mc_uuid',
+        )->fetchAll();
+
+        $deleted = 0;
+        foreach ($players as $player) {
+            // Dates au format ISO 8601 UTC : la comparaison de chaînes suit l'ordre chronologique
+            $lastActivity = max(array_map('strval', array_filter([
+                $player['last_login_at'], $player['whitelisted_at'], $player['created_at'],
+                $player['last_seen'], $player['launcher_used_at'],
+            ])) ?: ['']);
+            if ($lastActivity === '' || $lastActivity >= $limit) {
+                continue;
+            }
+            deletePlayerData($pdo, (int) $player['id'], $player['mc_uuid']);
+            if (++$deleted >= PLAYER_PURGE_BATCH) {
+                break;
+            }
+        }
+
+        // Comptes Minecraft vus sur le serveur mais jamais liés à un joueur du site
+        $orphans = $pdo->prepare(
+            'SELECT mc_uuid FROM player_stats
+             WHERE mc_uuid NOT IN (SELECT mc_uuid FROM players WHERE mc_uuid IS NOT NULL)
+               AND COALESCE(last_seen, updated_at) < ?',
+        );
+        $orphans->execute([$limit]);
+        foreach ($orphans->fetchAll(PDO::FETCH_COLUMN) as $uuid) {
+            $pdo->prepare('DELETE FROM player_inventories WHERE mc_uuid = ?')->execute([$uuid]);
+            $pdo->prepare('DELETE FROM player_stats WHERE mc_uuid = ?')->execute([$uuid]);
+        }
+    } catch (Throwable $err) {
+        error_log('db.php : purge des comptes inactifs impossible : ' . $err->getMessage());
+    }
+}
+
+/** Supprime un joueur et tout ce qui lui est rattaché. */
+function deletePlayerData(PDO $pdo, int $playerId, ?string $mcUuid): void
+{
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('DELETE FROM launcher_tokens WHERE player_id = ?')->execute([$playerId]);
+        $pdo->prepare('DELETE FROM launcher_codes WHERE player_id = ?')->execute([$playerId]);
+        // Annonces personnelles adressées à ce joueur
+        $pdo->prepare('DELETE FROM posts WHERE target_player_id = ?')->execute([$playerId]);
+        $pdo->prepare('DELETE FROM settings WHERE name = ?')->execute(["link_attempts_$playerId"]);
+        if ($mcUuid !== null && $mcUuid !== '') {
+            $pdo->prepare('DELETE FROM player_inventories WHERE mc_uuid = ?')->execute([$mcUuid]);
+            $pdo->prepare('DELETE FROM player_stats WHERE mc_uuid = ?')->execute([$mcUuid]);
+            $pdo->prepare('DELETE FROM mc_link_codes WHERE mc_uuid = ?')->execute([$mcUuid]);
+        }
+        $pdo->prepare('DELETE FROM players WHERE id = ?')->execute([$playerId]);
+        $pdo->commit();
+    } catch (Throwable $err) {
+        $pdo->rollBack();
+        throw $err;
+    }
+}
+
+/**
+ * Supprime l'embed d'une candidature dans le salon du staff.
+ * Retourne true quand il n'y a plus rien à supprimer (supprimé, déjà absent, ou envoyé sans
+ * le bot : les messages du webhook n'ont pas d'identifiant connu).
+ */
+function deleteApplicationMessage(?string $messageId): bool
+{
+    $discord = config()['discord'] ?? [];
+    if (empty($messageId) || empty($discord['bot_token']) || empty($discord['forms_channel_id'])) {
+        return true;
+    }
+
+    [$status] = discordBot('DELETE', "/channels/{$discord['forms_channel_id']}/messages/$messageId");
+    // 204 : supprimé ; 404 : déjà supprimé à la main
+    if (($status >= 200 && $status < 300) || $status === 404) {
+        return true;
+    }
+    error_log("db.php : embed de candidature $messageId non supprimé (Discord a répondu $status)");
+    return false;
 }
 
 /** Ignore l'erreur si la colonne existe déjà (deux visiteurs en même temps). */

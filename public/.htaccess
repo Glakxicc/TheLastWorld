@@ -1,0 +1,74 @@
+# TheLastWorld : configuration Apache de la racine du site (hébergement mutualisé IONOS).
+# À envoyer à la racine de l'espace web, à côté de index.html.
+
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType text/javascript .js .mjs
+  AddType application/manifest+json .webmanifest
+  AddType application/java-archive .jar
+  AddCharset UTF-8 .html .css .js .txt .xml .json
+</IfModule>
+
+# --- Adresse unique : https://www.thelastworld.fr ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # thelastworld.fr (sans www) et thelastword.fr (faute de frappe, même dossier sur IONOS)
+  # → https://www.thelastworld.fr (même page)
+  RewriteCond %{HTTP_HOST} ^(thelastworld|(www\.)?thelastword)\.fr$ [NC]
+  RewriteRule ^ https://www.thelastworld.fr%{REQUEST_URI} [R=301,L,NE]
+
+  # HTTP → HTTPS (les trois tests évitent une boucle si le HTTPS est géré en amont par IONOS)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{ENV:HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} ^www\.thelastworld\.fr$ [NC]
+  RewriteRule ^ https://www.thelastworld.fr%{REQUEST_URI} [R=301,L,NE]
+
+  # /index.html → / (une seule adresse pour l'accueil)
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+  RewriteRule ^index\.html$ https://www.thelastworld.fr/ [R=301,L]
+
+  # Fichiers cachés (.git, .env, .DS_Store…) et fichiers de travail : jamais servis
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  # (sauf le modpack : le launcher y télécharge des configs de mods, parfois en .yml ou .ini)
+  RewriteCond %{REQUEST_URI} !^/modpack/
+  RewriteRule \.(bak|old|orig|save|swp|sql|sqlite|db|log|md|sh|ini|dist|lock|yml|yaml|env)$ - [F,L,NC]
+</IfModule>
+
+# --- En-têtes de sécurité ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Navigateurs : HTTPS obligatoire pendant un an (renvoyé seulement en HTTPS)
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{req:X-Forwarded-Proto} == 'https'"
+  # Content Security Policy : uniquement des ressources du site, sauf les avatars Discord et les têtes Minecraft
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://cdn.discordapp.com https://mc-heads.net; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+
+  # Cache navigateur : images, polices et vidéo 30 jours ; CSS/JS/HTML revalidés à chaque visite (304 si inchangés)
+  <FilesMatch "\.(webp|png|jpe?g|gif|ico|svg|woff2|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|html|xml|txt|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.jar$">
+    Header set Cache-Control "no-cache"
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>
+
+# --- Compression des fichiers texte ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/ld+json application/xml image/svg+xml application/manifest+json
+</IfModule>

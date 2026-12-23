@@ -13,3 +13,12 @@ public/api/data/*
 # Plugin Minecraft compilé
 minecraft-plugin/build/
 minecraft-plugin/target/
+
+# Modpack et launcher : fichiers lourds, envoyés par FTP sur IONOS
+public/modpack/*
+!public/modpack/.htaccess
+!public/modpack/LISEZMOI.txt
+public/download/*
+!public/download/.gitkeep
+launcher/build/
+launcher/lib/

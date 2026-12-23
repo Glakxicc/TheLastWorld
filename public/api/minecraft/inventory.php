@@ -25,7 +25,13 @@ if ($inventory === null) {
 $online = db()->prepare('SELECT online FROM player_stats WHERE mc_uuid = ?');
 $online->execute([$player['mc_uuid']]);
 
+// Icônes des objets (textures du jeu et des mods du launcher), en data: URI
+$withIcons = attachItemIcons($inventory['inventory']);
+
 respond(200, [
     'username' => $player['mc_username'],
     'online' => (bool) $online->fetchColumn(),
-] + $inventory);
+    'updatedAt' => $inventory['updatedAt'],
+    'inventory' => $withIcons['inventory'],
+    'icons' => (object) $withIcons['icons'],
+]);

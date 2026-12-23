@@ -23,6 +23,8 @@ public/                         Tout ce qui est mis en ligne
     discord/interactions.php    Bot Discord (commandes slash et boutons)
     lib/                        Code partagé (inaccessible depuis le web)
     data/                       SQLite local, sessions, limiteur (inaccessible)
+  .htaccess                     Redirections (www + HTTPS), en-têtes de sécurité, cache, compression
+  robots.txt, sitemap.xml       Référencement ; llms.txt : résumé du site pour les moteurs IA
 tools/register-commands.php     Enregistre les commandes slash du bot
 minecraft-plugin/               Plugin TLWStats (stats des joueurs → site)
 config.local.php                Config de développement (non versionnée)
@@ -114,6 +116,33 @@ Le plugin `TLWStats` relie le serveur Minecraft au site. Prévu pour un serveur 
 
 Recompiler : `mvn package` dans `minecraft-plugin/`.
 
+### 6. Launcher TheLastWorld
+
+`launcher/` contient le launcher des joueurs (`launcher.jar`, Java 8+). Il ne remplace pas le
+launcher Minecraft officiel, qui garde la connexion Microsoft : il le prépare.
+
+- **Connexion Discord** : le navigateur s'ouvre sur le site, puis revient au launcher. Un joueur
+  non whitelisté est refusé avec un lien vers la candidature ; un joueur retiré de la whitelist
+  perd l'accès au prochain lancement.
+- **Compte Minecraft** : affiche le compte lié, ou permet de le lier avec le code donné par le
+  serveur (même système que « Mon espace »).
+- **Jouer** : télécharge le modpack, installe Forge si besoin, crée le profil « TheLastWorld »
+  dans le launcher officiel (dossier de jeu séparé : `.minecraft/thelastworld`), ajoute le serveur
+  à la liste multijoueur, puis ouvre le launcher officiel.
+
+Mise en place :
+
+1. Dans `api/config.php`, la section `launcher` (copiée de `config.example.php`) : versions de
+   Minecraft et de Forge du serveur Mohist, mémoire par défaut.
+2. Déposer les mods client dans `modpack/mods/` sur IONOS (voir `modpack/LISEZMOI.txt`). Le
+   launcher retire des joueurs les mods qui ne sont plus dans ce dossier.
+3. Compiler : `./launcher/build.sh` crée `launcher/build/launcher.jar` et sa copie
+   `public/download/TheLastWorld-Launcher.jar`, à envoyer sur IONOS : le lien « Télécharger le
+   launcher » de « Mon espace » pointe dessus.
+
+Pour tester avec le site en local : `java -Dtlw.site=http://localhost:8000 -jar launcher/build/launcher.jar`
+(la connexion Discord nécessite le site en ligne).
+
 ## Développement local
 
 ```bash
@@ -125,3 +154,24 @@ Puis ouvrir http://localhost:8000. `config.local.php` remplace en local les vale
 pages, tant que la commande ci-dessus tourne en parallèle.
 
 Le bot ne peut pas être testé en local : Discord doit pouvoir joindre le site en HTTPS.
+
+## Icônes de l'inventaire (panneau staff)
+
+Les cases de l'inventaire affichent les vraies textures des objets, lues par
+`api/lib/item-icons.php` dans :
+
+1. les fichiers du launcher hébergés sur le site : `modpack/resourcepacks/*.zip` et
+   `modpack/mods/*.jar` (textures des objets moddés) ;
+2. le jeu de base : `client.jar` de la version du launcher, téléchargé une seule fois depuis
+   Mojang dans `api/data/icons/` (désactivable : `'inventory_icons' => ['vanilla' => false]`).
+
+L'index et les icônes sont mis en cache dans `api/data/icons/` et reconstruits automatiquement
+quand un mod est ajouté ou retiré. Le plugin TLWStats 1.4.0+ envoie le nom de registre exact de
+chaque objet (`minecraft:diamond_sword`, `modid:objet`) ; avec une version plus ancienne, le site
+le devine depuis le type Bukkit. Un objet sans texture trouvée garde ses initiales.
+
+## Domaine sans « www »
+
+`public/.htaccess` redirige `thelastworld.fr` vers `https://www.thelastworld.fr`, à condition que
+le domaine sans www pointe vers le **même dossier** de l'espace web que www (IONOS : Domaines & SSL
+→ thelastworld.fr → Adapter la destination → Espace web → même dossier que www.thelastworld.fr).

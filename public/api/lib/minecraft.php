@@ -127,3 +127,140 @@ function unlinkMinecraftAccount(int $playerId): void
     db()->prepare('UPDATE players SET mc_uuid = NULL, mc_username = NULL, mc_linked_at = NULL WHERE id = ?')
         ->execute([$playerId]);
 }
+
+// --- Essais de liaison ---
+// Un seul compteur par joueur, commun au site et au launcher, gardé en base : se déconnecter ou
+// changer de canal ne le remet pas à zéro.
+
+const LINK_MAX_ATTEMPTS = 10;
+const LINK_ATTEMPTS_WINDOW = 900;
+
+function linkAttempts(int $playerId): array
+{
+    $saved = json_decode((string) getSetting("link_attempts_$playerId", '[]'), true);
+    return array_values(array_filter(is_array($saved) ? $saved : [], fn ($time) => is_int($time) && $time > time() - LINK_ATTEMPTS_WINDOW));
+}
+
+/** Refuse (429) quand le joueur a épuisé ses essais. */
+function requireLinkAttemptsLeft(int $playerId): void
+{
+    if (count(linkAttempts($playerId)) >= LINK_MAX_ATTEMPTS) {
+        fail(429, 'Trop d\'essais : réessayez dans quelques minutes.');
+    }
+}
+
+function recordLinkFailure(int $playerId): void
+{
+    setSetting("link_attempts_$playerId", json_encode([...linkAttempts($playerId), time()]));
+}
+
+function clearLinkAttempts(int $playerId): void
+{
+    setSetting("link_attempts_$playerId", '[]');
+}
+
+// --- Joueurs connectés (page d'accueil, Mon espace) ---
+// Le site interroge lui-même le serveur Minecraft (« Server List Ping ») et garde la réponse
+// une minute : le navigateur des visiteurs ne contacte aucun service tiers.
+
+const SERVER_PING_TTL = 60;
+const SERVER_PING_TIMEOUT = 2;
+
+/** ['online' => n, 'max' => n] ou null si le serveur ne répond pas. */
+function serverPlayerCount(string $address): ?array
+{
+    if (!preg_match('/^([a-z0-9.-]+)(?::(\d{1,5}))?$/i', $address, $match)) {
+        return null;
+    }
+    [$host, $port] = [$match[1], (int) ($match[2] ?? 25565)];
+
+    $cacheFile = DATA_DIR . '/server-ping.json';
+    $cache = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : null;
+    if (is_array($cache) && ($cache['address'] ?? '') === $address && time() - (int) ($cache['at'] ?? 0) < SERVER_PING_TTL) {
+        return $cache['players'];
+    }
+
+    $players = pingMinecraftServer($host, $port) ?? pingViaMcapi($host, $port);
+    if (!is_dir(DATA_DIR)) {
+        mkdir(DATA_DIR, 0755, true);
+    }
+    file_put_contents($cacheFile, json_encode(['address' => $address, 'at' => time(), 'players' => $players]), LOCK_EX);
+    return $players;
+}
+
+function pingMinecraftServer(string $host, int $port): ?array
+{
+    $socket = @fsockopen($host, $port, $errno, $errstr, SERVER_PING_TIMEOUT);
+    if ($socket === false) {
+        return null;
+    }
+    stream_set_timeout($socket, SERVER_PING_TIMEOUT);
+
+    $varint = function (int $value): string {
+        $bytes = '';
+        do {
+            $byte = $value & 0x7f;
+            $value >>= 7;
+            $bytes .= chr($value ? $byte | 0x80 : $byte);
+        } while ($value);
+        return $bytes;
+    };
+    $packet = fn (string $data) => $varint(strlen($data)) . $data;
+
+    // Handshake (protocole 340 = 1.12.2, état 1 = statut) puis demande de statut
+    fwrite($socket, $packet("\x00" . $varint(340) . $varint(strlen($host)) . $host . pack('n', $port) . $varint(1)));
+    fwrite($socket, $packet("\x00"));
+
+    $readVarint = function () use ($socket): ?int {
+        $value = 0;
+        for ($i = 0; $i < 5; $i++) {
+            $byte = fgetc($socket);
+            if ($byte === false) {
+                return null;
+            }
+            $value |= (ord($byte) & 0x7f) << (7 * $i);
+            if (!(ord($byte) & 0x80)) {
+                return $value;
+            }
+        }
+        return null;
+    };
+
+    $length = $readVarint();
+    $packetId = $readVarint();
+    $jsonLength = $readVarint();
+    $json = '';
+    if ($length !== null && $packetId === 0 && $jsonLength !== null && $jsonLength > 0 && $jsonLength < 1048576) {
+        while (strlen($json) < $jsonLength && !feof($socket)) {
+            $chunk = fread($socket, $jsonLength - strlen($json));
+            if ($chunk === false || $chunk === '') {
+                break;
+            }
+            $json .= $chunk;
+        }
+    }
+    fclose($socket);
+
+    $status = json_decode($json, true);
+    if (!isset($status['players']['online'], $status['players']['max'])) {
+        return null;
+    }
+    return ['online' => (int) $status['players']['online'], 'max' => (int) $status['players']['max']];
+}
+
+/** Repli si l'hébergeur bloque la connexion directe : même service qu'avant, appelé par le serveur. */
+function pingViaMcapi(string $host, int $port): ?array
+{
+    $curl = curl_init('https://mcapi.us/server/status?' . http_build_query(['ip' => $host, 'port' => $port]));
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 4,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_USERAGENT => 'TheLastWorld-Site/1.0',
+    ]);
+    $data = json_decode((string) curl_exec($curl), true);
+    if (!is_array($data) || empty($data['online']) || !isset($data['players']['now'], $data['players']['max'])) {
+        return null;
+    }
+    return ['online' => (int) $data['players']['now'], 'max' => (int) $data['players']['max']];
+}

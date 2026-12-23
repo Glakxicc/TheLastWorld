@@ -11,7 +11,8 @@ const RATE_LIMIT_MAX = 5;
 allowMethods('POST');
 $body = readJsonBody();
 
-if (!checkRateLimit($_SERVER['REMOTE_ADDR'] ?? 'unknown')) {
+// L'adresse IP n'est jamais enregistrée en clair : seulement une empreinte, gardée 10 minutes
+if (!checkRateLimit(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown', rateLimitSalt()))) {
     fail(429, 'Trop de demandes, réessayez dans quelques minutes.');
 }
 
@@ -92,7 +93,18 @@ function sendApplication(?int $applicationId, array $values): bool
     return true;
 }
 
-// Limiteur par IP, stocké dans data/ratelimit.json
+/** Sel secret propre au site (créé au premier appel), pour que l'empreinte d'IP ne soit pas réversible. */
+function rateLimitSalt(): string
+{
+    $salt = getSetting('ratelimit_salt');
+    if ($salt === null) {
+        $salt = bin2hex(random_bytes(32));
+        setSetting('ratelimit_salt', $salt);
+    }
+    return $salt;
+}
+
+// Limiteur par IP (empreinte), stocké dans data/ratelimit.json
 function checkRateLimit(string $ip): bool
 {
     if (!is_dir(DATA_DIR) && !mkdir(DATA_DIR, 0755, true)) {

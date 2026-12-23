@@ -3,21 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TheLastWorld - Mon espace</title>
-    <link rel="icon" href="../assets/favicon/logo-noback.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.css" />
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/leonardosnt/mc-player-counter/dist/mc-player-counter.min.js" defer></script>
-    <link rel="stylesheet" href="../assets/css/styles.css" />
-    <link rel="stylesheet" href="../assets/css/dashboard.css" />
-    <script type="module" src="../assets/js/main.js"></script>
-    <script type="module" src="../assets/js/dashboard.js"></script>
+    <title>Mon espace – TheLastWorld</title>
+    <meta name="description" content="Espace joueur de TheLastWorld : fiche personnage, compte Minecraft, launcher et annonces." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="https://www.thelastworld.fr/pages/dashboard.html" />
+    <meta name="theme-color" content="#242424" />
+    <meta property="og:site_name" content="TheLastWorld" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mon espace – TheLastWorld" />
+    <meta property="og:description" content="Espace joueur de TheLastWorld : fiche personnage, compte Minecraft, launcher et annonces." />
+    <meta property="og:url" content="https://www.thelastworld.fr/pages/dashboard.html" />
+    <meta property="og:image" content="https://www.thelastworld.fr/assets/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TheLastWorld, serveur Minecraft roleplay de survie" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../assets/fonts/black-ops-one.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../assets/vendor/toastify.css?v=20261223" />
+    <script src="../assets/vendor/toastify.js?v=20261223" defer></script>
+    <link rel="stylesheet" href="../assets/css/styles.css?v=20261223" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261223" />
+    <script type="module" src="../assets/js/main.js?v=20261223"></script>
+    <script type="module" src="../assets/js/dashboard.js?v=20261223"></script>
   </head>
-  <body class="loading">
+  <body class="loading" aria-busy="true">
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
     <nav class="navbar">
-      <h1 class="site-title">TheLastWorld</h1>
+      <a class="site-title" href="/">TheLastWorld</a>
       <ul class="navlink">
-        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="/">Accueil</a></li>
         <li><a href="../pages/actus.html">Actus - Devlogs</a></li>
         <li><a href="../pages/lore.html">Lore</a></li>
         <li><a href="../pages/joinus.html">Nous rejoindre</a></li>
@@ -26,20 +45,20 @@
     </nav>
     <header class="hero hero--compact hero--dashboard">
       <div class="hero-title">
-        <h2>TLW - MON ESPACE</h2>
+        <h1>TLW - MON ESPACE</h1>
         <div class="social-links social-links--title">
           <a href="https://discord.gg/pVRKZFzABT" target="_blank" rel="noopener" aria-label="Rejoindre le Discord">
-            <img src="../assets/icon/discord.png" alt="Discord" />
+            <img src="../assets/icon/discord.png" alt="Discord" width="50" height="50" />
           </a>
           <a href="https://www.youtube.com/channel/UCitpLqI-Hp727HKJKPHxCLg" target="_blank" rel="noopener" aria-label="Chaîne YouTube">
-            <img src="../assets/icon/youtube.png" alt="YouTube" />
+            <img src="../assets/icon/youtube.png" alt="YouTube" width="50" height="50" />
           </a>
         </div>
       </div>
     </header>
     <div class="separator" aria-hidden="true"></div>
 
-    <main class="dashboard">
+    <main id="contenu" class="dashboard">
       <section class="card profile">
         <img id="player-avatar" class="avatar" alt="" hidden />
         <div class="profile-info">
@@ -59,14 +78,16 @@
           <span class="server-status" data-server-status hidden></span>
           <span>
             Joueurs connectés :
-            <span
-              data-playercounter-ip="45.140.164.183:25645"
-              data-playercounter-format="{online} / {max} 🟢">Hors ligne 🔴</span>
+            <span data-player-count>…</span>
           </span>
         </div>
         <p class="server-address">
           Adresse : <code id="server-address">…</code>
           <button type="button" id="copy-address" hidden>Copier</button>
+        </p>
+        <p class="launcher-download">
+          <a href="../download/TheLastWorld-Launcher.jar" download>Télécharger le launcher</a>
+          <small>Installe le modpack et prépare Minecraft pour le serveur (Java requis).</small>
         </p>
 
         <h3>Mon compte Minecraft</h3>
@@ -150,8 +171,10 @@
 
       <section class="card news-card">
         <h2>Annonces membres</h2>
-        <div id="members-news" class="members-news">
-          <p class="hint">Aucune annonce pour le moment.</p>
+        <div id="members-news" class="members-news" aria-busy="true">
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line"></span>
+          <span class="skeleton-line skeleton-line--short"></span>
         </div>
       </section>
 
@@ -260,6 +283,7 @@
         <nav class="footer-links" aria-label="Liens légaux">
           <a href="../pages/mentions-legales.html">Mentions légales</a>
           <a href="../pages/mentions-legales.html#cookies">Cookies</a>
+          <a href="../pages/mentions-legales.html#donnees-personnelles">Confidentialité</a>
         </nav>
       </div>
       <p class="credit"><small>Produit non officiel de Minecraft. Non approuvé par Mojang ni Microsoft, et sans lien avec eux.</small></p>

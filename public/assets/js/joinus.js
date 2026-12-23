@@ -1,6 +1,6 @@
 // --- Import ---
-import { api, API_BASE } from "./modules/api.js";
-import { toast } from "./modules/toast.js";
+import { api, API_BASE } from "./modules/api.js?v=20261223";
+import { toast } from "./modules/toast.js?v=20261223";
 
 // --- Variable ---
 const form = document.querySelector("#whitelist-form");

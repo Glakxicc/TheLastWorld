@@ -1,11 +1,11 @@
 // Panneau staff de « Mon espace » : les mêmes actions que le bot Discord.
 
 // --- Import ---
-import { api } from "./api.js";
-import { openInventoryModal } from "./inventory-modal.js";
-import { formatPlaytime } from "./minecraft-card.js";
-import { formatDate, formatDateTime } from "./posts.js";
-import { toast } from "./toast.js";
+import { api } from "./api.js?v=20261223";
+import { openInventoryModal } from "./inventory-modal.js?v=20261223";
+import { formatPlaytime } from "./minecraft-card.js?v=20261223";
+import { formatDate, formatDateTime } from "./posts.js?v=20261223";
+import { toast } from "./toast.js?v=20261223";
 
 const APPLICATION_FIELDS = {
   discord: "Discord",
@@ -32,10 +32,20 @@ export async function initStaffPanel(element) {
   setupTabs();
   setupForms();
 
+  // Squelettes de chargement dans les listes, remplacés au premier rendu
+  panel.querySelectorAll(".staff-list").forEach((list) => {
+    list.replaceChildren(
+      ...[0, 1, 2].map(() => el("div", { className: "skeleton staff-skeleton-row", ariaHidden: "true" })),
+    );
+  });
+
   try {
     render(await api("staff.php"));
   } catch (err) {
     toast(err.message, "error");
+    panel.querySelectorAll(".staff-list").forEach((list) => {
+      list.replaceChildren(el("p", { className: "hint" }, "Impossible de charger le panneau staff. Rechargez la page."));
+    });
   }
 }
 

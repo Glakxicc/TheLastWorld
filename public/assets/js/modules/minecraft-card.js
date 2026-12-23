@@ -1,7 +1,7 @@
 // Partie « Mon compte Minecraft », statistiques et « À compléter » du bloc Serveur.
 
 // --- Import ---
-import { formatDate, formatDateTime } from "./posts.js";
+import { formatDate, formatDateTime } from "./posts.js?v=20261223";
 
 const numberFormat = new Intl.NumberFormat("fr-FR");
 

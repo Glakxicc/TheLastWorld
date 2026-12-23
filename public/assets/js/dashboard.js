@@ -1,9 +1,9 @@
 // --- Import ---
-import { api } from "./modules/api.js";
-import { renderChecklist, renderMinecraft } from "./modules/minecraft-card.js";
-import { formatDate, renderPosts } from "./modules/posts.js";
-import { initStaffPanel } from "./modules/staff-panel.js";
-import { toast } from "./modules/toast.js";
+import { api } from "./modules/api.js?v=20261223";
+import { renderChecklist, renderMinecraft } from "./modules/minecraft-card.js?v=20261223";
+import { formatDate, renderPosts } from "./modules/posts.js?v=20261223";
+import { initStaffPanel } from "./modules/staff-panel.js?v=20261223";
+import { toast } from "./modules/toast.js?v=20261223";
 
 // --- Variable ---
 const avatar = document.querySelector("#player-avatar");
@@ -32,7 +32,7 @@ async function init() {
   try {
     me = await api("me.php");
   } catch (err) {
-    toast(err.message, "error");
+    toast(`${err.message} Rechargez la page pour réessayer.`, "error", 6000);
     return;
   }
 
@@ -44,6 +44,7 @@ async function init() {
   renderPlayer(me.player);
   renderRank(me.rank);
   document.body.classList.remove("loading");
+  document.body.removeAttribute("aria-busy");
   loadServerInfo();
   loadNews();
   if (me.isStaff) {
@@ -95,10 +96,21 @@ async function loadNews() {
     const { posts } = await api("posts.php?categories=membres");
     if (posts.length) {
       renderPosts(newsList, posts);
+    } else {
+      newsMessage("Aucune annonce pour le moment.");
     }
   } catch {
-    // On garde le message par défaut
+    newsMessage("Impossible de charger les annonces. Réessayez plus tard.");
+  } finally {
+    newsList.removeAttribute("aria-busy");
   }
+}
+
+function newsMessage(text) {
+  const message = document.createElement("p");
+  message.className = "hint";
+  message.textContent = text;
+  newsList.replaceChildren(message);
 }
 
 // --- EventListener ---

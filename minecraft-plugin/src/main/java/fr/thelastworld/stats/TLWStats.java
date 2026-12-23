@@ -393,6 +393,12 @@ public final class TLWStats extends JavaPlugin implements Listener {
             item.addProperty("slot", slot);
             item.addProperty("type", stack.getType().name());
             item.addProperty("amount", stack.getAmount());
+            // Nom de registre (ex. « minecraft:diamond_sword », « modid:objet ») : le site s'en sert
+            // pour retrouver l'icône de l'objet dans le jeu et les mods du launcher
+            String key = registryKey(stack.getType());
+            if (key != null) {
+                item.addProperty("key", key);
+            }
             try {
                 item.addProperty("damage", stack.getDurability());
                 item.addProperty("maxDamage", stack.getType().getMaxDurability());
@@ -422,6 +428,43 @@ public final class TLWStats extends JavaPlugin implements Listener {
             items.add(item);
         }
         return items;
+    }
+
+    /** Noms de registre déjà trouvés (la réflexion n'est faite qu'une fois par type d'objet). */
+    private final Map<Material, String> registryKeys = new java.util.EnumMap<>(Material.class);
+    private boolean registryLookupBroken;
+
+    /**
+     * Nom de registre Forge d'un type d'objet, via la réflexion (Mohist : CraftMagicNumbers.getItem(Material)
+     * donne l'objet du jeu, et Forge lui ajoute getRegistryName()). null si introuvable.
+     */
+    private String registryKey(Material material) {
+        if (registryLookupBroken) {
+            return null;
+        }
+        if (registryKeys.containsKey(material)) {
+            return registryKeys.get(material);
+        }
+        String key = null;
+        try {
+            String craftPackage = Bukkit.getServer().getClass().getPackage().getName();
+            Class<?> magicNumbers = Class.forName(craftPackage + ".util.CraftMagicNumbers");
+            Object nmsItem = magicNumbers.getMethod("getItem", Material.class).invoke(null, material);
+            if (nmsItem != null) {
+                Object name = nmsItem.getClass().getMethod("getRegistryName").invoke(nmsItem);
+                if (name != null) {
+                    key = name.toString().toLowerCase(java.util.Locale.ROOT);
+                }
+            }
+        } catch (ClassNotFoundException | NoSuchMethodException error) {
+            // Serveur sans Forge ou version différente : inutile de réessayer pour chaque objet
+            registryLookupBroken = true;
+            getLogger().info("Noms de registre des objets indisponibles (" + error + ") : icônes par nom de type.");
+        } catch (Throwable error) {
+            getLogger().fine("Nom de registre de " + material + " introuvable : " + error);
+        }
+        registryKeys.put(material, key);
+        return key;
     }
 
     /** Lecture protégée : sur un serveur hybride Forge, une statistique peut manquer ou lever une erreur. */

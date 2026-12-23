@@ -4,6 +4,9 @@
 
 declare(strict_types=1);
 
+// Discord exige une réponse en moins de 3 s : la purge des candidatures tourne ailleurs
+const SKIP_PURGE = true;
+
 require __DIR__ . '/../lib/bootstrap.php';
 
 // Types d'interaction et de réponse (https://discord.com/developers/docs/interactions)
@@ -21,8 +24,11 @@ const EPHEMERAL = 64;
 
 // --- Vérification de la signature ---
 
-$raw = (string) file_get_contents('php://input');
-$verified = verifyDiscordSignature(
+$raw = (string) file_get_contents('php://input', false, null, 0, 1048576);
+$timestamp = $_SERVER['HTTP_X_SIGNATURE_TIMESTAMP'] ?? '';
+// Signature valable mais trop ancienne : requête rejouée, on la refuse
+$fresh = ctype_digit($timestamp) && abs(time() - (int) $timestamp) <= 300;
+$verified = $fresh && verifyDiscordSignature(
     $raw,
     $_SERVER['HTTP_X_SIGNATURE_ED25519'] ?? '',
     $_SERVER['HTTP_X_SIGNATURE_TIMESTAMP'] ?? '',

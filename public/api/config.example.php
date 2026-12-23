@@ -31,6 +31,20 @@ return [
         'stats_token' => '',
     ],
 
+    // Launcher TheLastWorld : version du jeu à installer (la même que le serveur Mohist)
+    'launcher' => [
+        'minecraft_version' => '1.12.2',
+        'forge_version' => '14.23.5.2860',
+        'default_ram_gb' => 4,
+    ],
+
+    // Icônes de l'inventaire (panneau staff) : textures des mods du modpack, et du jeu de base
+    // (client.jar de la version du launcher, téléchargé une fois depuis Mojang dans api/data/icons/).
+    // false : seulement les mods et packs de ressources du dossier modpack/.
+    'inventory_icons' => [
+        'vanilla' => true,
+    ],
+
     // Ancien webhook : utilisé pour les formulaires tant que le bot n'est pas configuré
     'discord_webhook_url' => '',
 

@@ -1,0 +1,36 @@
+# TheLastWorld – https://www.thelastworld.fr
+# Tout le contenu public peut être exploré, y compris par les moteurs de réponse IA.
+
+User-agent: *
+Allow: /
+# API : seules les données publiques (actus, statut du serveur) servent à afficher les pages
+Allow: /api/posts.php
+Allow: /api/status.php
+Disallow: /api/
+Disallow: /modpack/
+Disallow: /download/
+
+# Moteurs de recherche et assistants IA (accès explicitement autorisé)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+Allow: /
+Allow: /api/posts.php
+Allow: /api/status.php
+Disallow: /api/
+Disallow: /modpack/
+Disallow: /download/
+
+Sitemap: https://www.thelastworld.fr/sitemap.xml

@@ -1,27 +1,58 @@
 // Inventaire d'un joueur (panneau staff) : dernier état envoyé par le plugin TLWStats,
 // disposé comme dans le jeu. Un clic sur une case affiche le détail de l'objet.
+// Les icônes viennent des textures du jeu et des mods du launcher (api/lib/item-icons.php) ;
+// un objet sans icône connue garde ses initiales sur une couleur propre à son type.
 
 // --- Import ---
-import { api } from "./api.js";
-import { formatDateTime } from "./posts.js";
-import { toast } from "./toast.js";
+import { api } from "./api.js?v=20261223";
+import { formatDateTime } from "./posts.js?v=20261223";
+import { toast } from "./toast.js?v=20261223";
 
 const ARMOR_SLOTS = ["Casque", "Plastron", "Jambières", "Bottes"];
 
 let dialog;
+let icons = {};
 
 export async function openInventoryModal(player, button) {
   if (button) button.disabled = true;
+  dialog ??= createDialog();
+  renderSkeleton(player);
+  dialog.showModal();
   try {
     const data = await api(`minecraft/inventory.php?playerId=${player.id}`);
-    dialog ??= createDialog();
+    icons = data.icons ?? {};
     render(data);
-    dialog.showModal();
   } catch (err) {
+    dialog.close();
     toast(err.message, "error");
   } finally {
+    dialog.querySelector(".inventory-content").removeAttribute("aria-busy");
     if (button) button.disabled = false;
   }
+}
+
+/** Squelette pendant le chargement : la fenêtre s'ouvre tout de suite. */
+function renderSkeleton(player) {
+  dialog.querySelector(".post-modal-title").textContent = `Inventaire de ${player.minecraft?.username || player.username || "…"}`;
+  dialog.querySelector(".inventory-meta").textContent = "Chargement de l'inventaire…";
+  const skeletonGrid = (count, className = "") => {
+    const element = el("div", { className: `inventory-grid ${className}`.trim() });
+    for (let i = 0; i < count; i++) {
+      element.append(el("span", { className: "inventory-slot skeleton is-skeleton" }));
+    }
+    return element;
+  };
+  const content = dialog.querySelector(".inventory-content");
+  content.setAttribute("aria-busy", "true");
+  content.replaceChildren(
+    el(
+      "div",
+      { className: "inventory-player" },
+      section("Équipement", el("div", { className: "inventory-equipment" }, skeletonGrid(4, "inventory-armor"), skeletonGrid(1, "inventory-offhand"))),
+      section("Inventaire", skeletonGrid(27), skeletonGrid(9)),
+    ),
+    section("Coffre de l'Ender", skeletonGrid(27)),
+  );
 }
 
 function createDialog() {
@@ -120,7 +151,7 @@ function grid(items, count, label, show, { className = "", held = -1 } = {}) {
     if (item) {
       cell.style.setProperty("--item-hue", String(hue(item.type)));
       if (item.enchantments) cell.classList.add("enchanted");
-      cell.append(el("span", { className: "inventory-item" }, initials(item)));
+      cell.append(itemIcon(item));
       if (item.amount > 1) cell.append(el("span", { className: "inventory-amount" }, String(item.amount)));
       if (item.maxDamage > 0 && item.damage > 0) {
         const bar = el("span", { className: "inventory-durability" });
@@ -140,7 +171,7 @@ function itemDetail(item, where) {
 
   add("Emplacement", where);
   add("Quantité", String(item.amount));
-  add("Identifiant", item.type);
+  add("Identifiant", item.key ? `${item.key} (${item.type})` : item.type);
   if (item.maxDamage > 0) {
     add("Durabilité", `${item.maxDamage - item.damage} / ${item.maxDamage}`);
   } else if (item.damage) {
@@ -157,7 +188,18 @@ function itemDetail(item, where) {
     add("Description", item.lore.join("\n"));
   }
 
-  return el("div", {}, el("strong", {}, itemName(item)), list);
+  const heading = el("div", { className: "inventory-detail-heading" }, itemIcon(item), el("strong", {}, itemName(item)));
+  return el("div", {}, heading, list);
+}
+
+/** Icône de l'objet (texture du jeu ou d'un mod), sinon ses initiales. */
+function itemIcon(item) {
+  const src = item.icon && icons[item.icon];
+  if (src?.startsWith("data:image/png;base64,")) {
+    const image = el("img", { className: "inventory-icon", src, alt: "", width: 32, height: 32, draggable: false });
+    return image;
+  }
+  return el("span", { className: "inventory-item" }, initials(item));
 }
 
 // --- Helpers ---

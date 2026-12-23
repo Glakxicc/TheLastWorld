@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>TheLastWorld logo</title>
+  <defs>
+    <linearGradient id="stem-fade" x1="0" y1="188" x2="0" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.76"/>
+      <stop offset="0.68" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.52"/>
+    </linearGradient>
+  <linearGradient id="groove" x1="0" y1="88" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.66"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="232" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.8"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <path id="Head" fill="#ffffff" d="M 20 9 L 492 9 Q 504 9 504 21 L 504 40 C 504 50 492 62 485 72 L 457 104 L 457 130 C 457 156 448 188 424 188 L 280 188 L 280 120 L 352 120 Q 368 120 380 104 Q 368 88 352 88 L 160 88 Q 144 88 132 104 Q 144 120 160 120 L 232 120 L 232 188 L 88 188 C 64 188 55 156 55 130 L 55 104 L 27 72 C 20 62 8 50 8 40 L 8 21 Q 8 9 20 9 Z"/>
+  <path id="Groove" fill="url(#groove)" d="M 160 88 L 352 88 Q 368 88 380 104 Q 368 120 352 120 L 160 120 Q 144 120 132 104 Q 144 88 160 88 Z"/>
+  <path id="Spine" fill="url(#spine)" d="M 232 120 L 280 120 L 280 188 L 232 188 Z"/>
+  <path id="Stem" fill="url(#stem-fade)" d="M 206 188 L 306 188 C 298 194 293 210 290 240 L 288 280 L 288 338 C 288 358 274 372 256 372 C 238 372 224 358 224 338 L 224 280 L 222 240 C 219 210 214 194 206 188 Z"/>
+  <path id="U" fill="#ffffff" d="M 166 198 C 160 220 150 250 150 280 L 150 336 C 150 430 196 500 256 500 C 316 500 362 430 362 336 L 362 280 C 362 250 352 220 346 198 L 314 198 L 314 336 C 314 390 270 425 256 425 C 242 425 198 390 198 336 L 198 198 Z"/>
+</svg>

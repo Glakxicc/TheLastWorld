@@ -1,5 +1,5 @@
 name: TLWStats
-version: 1.3.0
+version: 1.4.0
 main: fr.thelastworld.stats.TLWStats
 author: Glakxic
 description: Lie les comptes Minecraft au site TheLastWorld (acces, whitelist, statistiques, inventaires). Mohist 1.12.2.

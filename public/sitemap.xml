@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://www.thelastworld.fr/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://www.thelastworld.fr/assets/images/og-image.jpg</image:loc>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://www.thelastworld.fr/assets/videos/Last-World-poster.webp</video:thumbnail_loc>
+      <video:title>TheLastWorld – bande-annonce</video:title>
+      <video:description>Bande-annonce du serveur Minecraft roleplay TheLastWorld.</video:description>
+      <video:content_loc>https://www.thelastworld.fr/assets/videos/Last-World.mp4</video:content_loc>
+      <video:duration>344</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.thelastworld.fr/pages/actus.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thelastworld.fr/pages/lore.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://www.thelastworld.fr/assets/images/lore1.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.thelastworld.fr/pages/joinus.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thelastworld.fr/pages/mentions-legales.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+</urlset>

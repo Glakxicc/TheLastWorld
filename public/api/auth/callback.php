@@ -11,14 +11,25 @@ const ON_ERROR_REDIRECT = JOINUS_PAGE . '?connexion=erreur-serveur';
 startSession();
 $expectedState = $_SESSION['oauth_state'] ?? '';
 unset($_SESSION['oauth_state']);
+// Connexion lancée depuis le launcher : on lui renvoie le résultat au lieu d'ouvrir le site
+$launcherLogin = takeLauncherLogin();
+
+/** Échec de la connexion : retour à la page de connexion, ou au launcher. */
+function leave(string $reason, ?array $launcherLogin): void
+{
+    if ($launcherLogin !== null) {
+        returnToLauncher($launcherLogin, ['error' => $reason]);
+    }
+    redirect(JOINUS_PAGE . '?connexion=' . $reason);
+}
 
 if (isset($_GET['error'])) {
-    redirect(JOINUS_PAGE . '?connexion=annulee');
+    leave('annulee', $launcherLogin);
 }
 // Session perdue entre le départ vers Discord et le retour (cookies bloqués…)
 if ($expectedState === '' || !hash_equals($expectedState, (string) ($_GET['state'] ?? ''))) {
     error_log('callback.php : state OAuth absent ou différent');
-    redirect(JOINUS_PAGE . '?connexion=erreur-session');
+    leave('erreur-session', $launcherLogin);
 }
 
 $discord = config()['discord'] ?? [];
@@ -31,20 +42,20 @@ $discord = config()['discord'] ?? [];
 ]));
 if ($status !== 200 || empty($token['access_token'])) {
     error_log("callback.php : échange du code refusé ($status) " . json_encode($token));
-    redirect(JOINUS_PAGE . '?connexion=erreur-discord');
+    leave('erreur-discord', $launcherLogin);
 }
 
 [$status, $user] = discordRequest('GET', '/users/@me', null, ["Authorization: Bearer {$token['access_token']}"]);
 if ($status !== 200 || empty($user['id'])) {
     error_log("callback.php : lecture du profil Discord refusée ($status)");
-    redirect(JOINUS_PAGE . '?connexion=erreur-discord');
+    leave('erreur-discord', $launcherLogin);
 }
 
 $player = findPlayerByDiscord($user['id'], $user['username']);
 if ($player === null || !$player['whitelisted']) {
     // Le staff du serveur Discord a toujours accès au site
     if (!discordUserIsStaff($user['id'])) {
-        redirect(JOINUS_PAGE . '?connexion=non-whitelist');
+        leave('non-whitelist', $launcherLogin);
     }
     $player = findPlayerById(whitelistPlayer($user['id'], $user['username'], 'staff (automatique)'));
 }
@@ -61,4 +72,7 @@ try {
 }
 
 login((int) $player['id']);
+if ($launcherLogin !== null) {
+    returnToLauncher($launcherLogin, ['code' => createLauncherCode($launcherLogin, (int) $player['id'])]);
+}
 redirect('/pages/dashboard.html');

@@ -1,11 +1,38 @@
-body.loading .dashboard {
+/* Chargement : squelette des cartes (le contenu apparaît dès que le joueur est connu) */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+body.loading .dashboard .card {
+  position: relative;
+  min-height: 16rem;
+}
+
+body.loading .dashboard .card > * {
   visibility: hidden;
+}
+
+body.loading .dashboard .card::before {
+  content: "";
+  position: absolute;
+  inset: 1.5rem 2rem;
+  background:
+    linear-gradient(#3a3a3a, #3a3a3a) 0 0 / 45% 2.2rem no-repeat,
+    repeating-linear-gradient(to bottom, #333 0 0.9rem, transparent 0.9rem 1.8rem) 0 3.6rem / 100% calc(100% - 3.6rem) no-repeat;
+  border-radius: 4px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+body.loading .dashboard .card.profile {
+  min-height: 6rem;
 }
 
 /* Serveur et Fiche personnage côte à côte, à la même hauteur */
 .dashboard {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 2rem;
 }
@@ -264,6 +291,20 @@ body.loading .dashboard {
   padding: 2px 8px;
   background-color: var(--color-surface);
   font-family: monospace;
+}
+
+.launcher-download a {
+  display: inline-block;
+  padding: 6px 14px;
+  background-color: var(--color-accent);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.launcher-download small {
+  display: block;
+  margin-top: 0.4rem;
+  opacity: 0.7;
 }
 
 #copy-address {
@@ -712,6 +753,32 @@ button.refuse:hover {
   cursor: pointer;
 }
 
+/* Case avec une vraie icône : fond neutre, comme dans le jeu */
+.inventory-slot:has(.inventory-icon) {
+  background: rgba(139, 139, 139, 0.35);
+}
+
+.inventory-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.inventory-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.inventory-detail-heading .inventory-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+
 .inventory-slot:not(:disabled):hover,
 .inventory-slot:focus-visible {
   outline: 2px solid var(--color-text);
@@ -770,5 +837,64 @@ button.refuse:hover {
 @media (max-width: 520px) {
   .inventory-grid {
     --slot: calc((100vw - 5rem) / 9);
+  }
+}
+
+/* Squelettes du panneau staff et de l'inventaire */
+.staff-skeleton-row {
+  height: 3.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.inventory-slot.is-skeleton {
+  border-color: transparent;
+}
+
+/* --- Écrans étroits --- */
+
+@media (max-width: 1100px) {
+  .dashboard,
+  .player-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .card h2 {
+    font-size: 30px;
+    overflow-wrap: anywhere;
+  }
+
+  .profile,
+  .mc-account {
+    flex-wrap: wrap;
+  }
+
+  #logout {
+    margin-left: 0;
+  }
+
+  #character-form,
+  .profile-form,
+  .staff-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staff-row,
+  .player-item {
+    flex-wrap: wrap;
+  }
+
+  .application-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .application-details dd {
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
   }
 }

@@ -140,8 +140,10 @@ function reviewApplication(int $id, string $decision, string $staff): array
         throw new InvalidArgumentException('Décision inconnue.');
     }
 
-    db()->prepare('UPDATE applications SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?')
-        ->execute([$status, $staff, now(), $id]);
+    // La décision fixe la date de suppression automatique (APPLICATION_RETENTION)
+    $reviewedAt = now();
+    db()->prepare('UPDATE applications SET status = ?, reviewed_by = ?, reviewed_at = ?, expires_at = ? WHERE id = ?')
+        ->execute([$status, $staff, $reviewedAt, applicationExpiry($reviewedAt), $id]);
 
     return [$application, $text, $color];
 }

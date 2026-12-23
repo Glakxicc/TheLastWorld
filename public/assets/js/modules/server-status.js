@@ -1,19 +1,29 @@
 // --- Import ---
-import { api } from "./api.js";
+import { api } from "./api.js?v=20261223";
 
-// Affiche le statut choisi par le staff (/statut sur Discord) dans les éléments [data-server-status]
+/**
+ * Statut choisi par le staff (/statut sur Discord) dans les éléments [data-server-status],
+ * et nombre de joueurs connectés dans [data-player-count]. Tout passe par l'API du site :
+ * le navigateur du visiteur ne contacte aucun service tiers.
+ */
 export async function showServerStatus() {
   const targets = document.querySelectorAll("[data-server-status]");
-  if (!targets.length) return;
+  const counters = document.querySelectorAll("[data-player-count]");
+  if (!targets.length && !counters.length) return;
 
   try {
-    const { status, label } = await api("status.php");
+    const { status, label, players } = await api("status.php");
     targets.forEach((target) => {
       target.textContent = `Serveur ${label}`;
       target.dataset.serverStatus = status;
       target.hidden = false;
     });
+    counters.forEach((counter) => {
+      counter.textContent = players ? `${players.online} / ${players.max} 🟢` : "Hors ligne 🔴";
+    });
   } catch {
-    // Statut indisponible : on n'affiche rien
+    counters.forEach((counter) => {
+      counter.textContent = "Indisponible";
+    });
   }
 }

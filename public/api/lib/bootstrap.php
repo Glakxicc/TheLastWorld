@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+const DATA_DIR = __DIR__ . '/../data';
+
 require_once __DIR__ . '/response.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/discord.php';
@@ -11,8 +13,21 @@ require_once __DIR__ . '/form.php';
 require_once __DIR__ . '/actions.php';
 require_once __DIR__ . '/staff.php';
 require_once __DIR__ . '/minecraft.php';
+require_once __DIR__ . '/launcher.php';
+require_once __DIR__ . '/item-icons.php';
 
-const DATA_DIR = __DIR__ . '/../data';
+// Jamais de détail d'erreur PHP dans les réponses (les erreurs vont dans le journal du serveur)
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+if (!headers_sent()) {
+    header_remove('X-Powered-By');
+    // Réponses de l'API : jamais indexées, jamais mises en cache, jamais interprétées autrement
+    header('X-Content-Type-Options: nosniff');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('X-Frame-Options: DENY');
+}
 
 // Erreur imprévue (base injoignable…) : on la journalise et on répond proprement
 // au lieu d'une page blanche.

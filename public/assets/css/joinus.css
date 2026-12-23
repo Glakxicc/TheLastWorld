@@ -17,6 +17,10 @@
   align-items: flex-start;
 }
 
+.paragraph-box {
+  max-width: 100%;
+}
+
 .paragraph-box h2 {
   margin: 0;
   font-size: 64px;
@@ -28,7 +32,9 @@
 }
 
 .paragraph-box p {
-  width: 336px;
+  box-sizing: border-box;
+  width: 342px;
+  max-width: 100%;
   padding-left: 5px;
   border-left: 1px solid var(--color-text);
   font-size: 14px;
@@ -115,4 +121,70 @@ form {
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+/* Information RGPD au moment de la collecte, sous les champs */
+.form-privacy {
+  grid-column: 1 / -1;
+  margin: 1.5rem 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.form-privacy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .form-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .form-container {
+    margin: 1rem;
+    padding: 1rem;
+  }
+
+  .paragraph-box h2 {
+    font-size: 40px;
+  }
+
+  form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* « Envoyer » passe après les champs du formulaire */
+  .button-container {
+    display: contents;
+  }
+
+  .toggle {
+    font-size: 18px;
+  }
+
+  .input-container {
+    margin-top: 12px;
+  }
+
+  #send-form {
+    order: 1;
+    margin: 12px 0 0;
+  }
+
+  .form-privacy {
+    order: 2;
+    margin-top: 0.5rem;
+  }
+
+  .input-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: 24px;
+  }
 }

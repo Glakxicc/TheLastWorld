@@ -1,5 +1,5 @@
 // --- Import ---
-import { openPostModal } from "./post-modal.js";
+import { openPostModal } from "./post-modal.js?v=20261223";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 const dateTimeFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
@@ -33,7 +33,7 @@ export function renderPosts(list, posts) {
       const seeMore = document.createElement("a");
       seeMore.href = "#";
       seeMore.className = "see-more";
-      seeMore.textContent = "Voir plus..";
+      seeMore.textContent = "Voir plus…";
       seeMore.addEventListener("click", (event) => {
         event.preventDefault();
         openPostModal(
