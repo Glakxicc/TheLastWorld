@@ -1,9 +1,10 @@
 // --- Import ---
-import { api } from "./modules/api.js?v=20261223";
-import { renderChecklist, renderMinecraft } from "./modules/minecraft-card.js?v=20261223";
-import { formatDate, renderPosts } from "./modules/posts.js?v=20261223";
-import { initStaffPanel } from "./modules/staff-panel.js?v=20261223";
-import { toast } from "./modules/toast.js?v=20261223";
+import { api } from "./modules/api.js?v=20261229";
+import { inlineCheck } from "./modules/inline-check.js?v=20261229";
+import { renderChecklist, renderMinecraft } from "./modules/minecraft-card.js?v=20261229";
+import { formatDate, renderPosts } from "./modules/posts.js?v=20261229";
+import { initStaffPanel } from "./modules/staff-panel.js?v=20261229";
+import { toast } from "./modules/toast.js?v=20261229";
 
 // --- Variable ---
 const avatar = document.querySelector("#player-avatar");
@@ -23,6 +24,25 @@ const serverAddress = document.querySelector("#server-address");
 const copyAddressBtn = document.querySelector("#copy-address");
 const newsList = document.querySelector("#members-news");
 const staffPanel = document.querySelector("#staff-panel");
+
+const required = (message) => (value) => (value ? "" : message);
+const checkCharacter = inlineCheck(characterForm, {
+  first_name: required("Écrivez le prénom du personnage."),
+  last_name: required("Écrivez le nom du personnage."),
+  age_character: (value) => (/^\d{1,4}$/.test(value) ? "" : "Écrivez l'âge en chiffres, par exemple 34."),
+  rp_born: required("Écrivez le lieu de naissance."),
+  rp_experience: required("Décrivez votre expérience RP."),
+  rp_story: required("Racontez l'histoire du personnage."),
+});
+const checkProfile = inlineCheck(profileForm, {
+  // Facultatif : vide, le lien est simplement retiré
+  skin_url: (value) =>
+    !value || (/^https:\/\/\S+$/.test(value) && URL.canParse(value)) ? "" : "Collez l'adresse complète, qui commence par https://.",
+});
+const checkLink = inlineCheck(linkForm, {
+  code: (value) =>
+    value.replace(/[\s-]/g, "").length === 6 ? "" : "Il faut les 6 caractères affichés par le serveur Minecraft.",
+});
 
 // --- Init ---
 init();
@@ -60,8 +80,8 @@ function renderPlayer(player) {
     avatar.hidden = false;
   }
   whitelistInfo.textContent = player.whitelistedAt
-    ? `✅ Whitelisté depuis le ${formatDate(player.whitelistedAt)}`
-    : "✅ Whitelisté";
+    ? `Whitelisté depuis le ${formatDate(player.whitelistedAt)}`
+    : "Whitelisté";
 
   for (const [key, value] of Object.entries(player.character)) {
     if (characterForm.elements[key]) {
@@ -137,10 +157,7 @@ characterForm.addEventListener("submit", async (event) => {
   const payload = Object.fromEntries(
     [...new FormData(characterForm)].map(([key, value]) => [key, value.trim()]),
   );
-  if (Object.values(payload).some((value) => !value)) {
-    toast("Tous les champs de la fiche sont requis.", "error");
-    return;
-  }
+  if (!checkCharacter()) return;
 
   saveBtn.disabled = true;
   try {
@@ -160,6 +177,7 @@ characterForm.addEventListener("submit", async (event) => {
 
 profileForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!checkProfile()) return;
 
   const payload = { skin_url: profileForm.elements.skin_url.value.trim() };
 
@@ -183,10 +201,7 @@ linkForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const code = linkForm.elements.code.value.replace(/[\s-]/g, "").toUpperCase();
-  if (code.length !== 6) {
-    toast("Entrez le code de 6 caractères affiché par le serveur Minecraft.", "error");
-    return;
-  }
+  if (!checkLink()) return;
 
   linkBtn.disabled = true;
   try {

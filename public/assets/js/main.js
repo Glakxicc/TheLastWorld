@@ -1,9 +1,11 @@
 // --- Import ---
-import { showDesktopOnlyNotice } from "./modules/desktop-only.js?v=20261223";
-import { showServerStatus } from "./modules/server-status.js?v=20261223";
+import { initApplyBar } from "./modules/apply-bar.js?v=20261229";
+import { initMenu } from "./modules/menu.js?v=20261229";
+import { initReveal } from "./modules/reveal.js?v=20261229";
+import { showServerStatus } from "./modules/server-status.js?v=20261229";
 
 // --- Init ---
-if (window.matchMedia("(max-width: 768px)").matches) {
-  showDesktopOnlyNotice();
-}
+initMenu();
+initReveal();
+initApplyBar();
 showServerStatus();

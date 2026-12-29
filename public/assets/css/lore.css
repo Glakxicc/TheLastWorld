@@ -1,55 +1,70 @@
-.main-lore {
-  flex-flow: column;
-}
-
-.chapter {
-  box-sizing: border-box;
-  width: 100%;
-  height: fit-content;
-  margin: 0;
-  padding: 1rem;
-  color: var(--color-text);
-  background: var(--chapter-bg) center / cover;
-}
-
-.chapter--1 {
-  --chapter-bg: url("../images/lore1.webp");
-}
-.chapter--2 {
-  --chapter-bg: url("../images/lore2.webp");
-}
-.chapter--3 {
-  --chapter-bg: url("../images/lore3.webp");
-}
-
-.chapter h2 {
+/* Sommaire des chapitres, dans le bandeau */
+.chapter-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
   margin: 1rem 0 0;
-  font-size: 3rem;
+  padding: 0;
+  list-style: none;
 }
 
-.chapter-subtitle {
+.chapter-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-family: var(--font-title);
+}
+
+/* Chaque chapitre s'ouvre sur son image, qui se fond dans le texte */
+.chapter-header {
+  --focus: 50% 45%;
+  min-height: clamp(20rem, 62svh, 36rem);
+  padding-block: 5rem 2rem;
+}
+
+/* Les trois images ont un bord flou clair : on les agrandit pour le sortir du cadre */
+.chapter-header .hero-image {
+  transform: scale(1.12);
+}
+
+.chapter-header h2 {
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+}
+
+.chapter-number,
+.chapter-header time {
   display: block;
-  margin: 0;
-  font-size: 1.7rem;
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+}
+
+.chapter-header time {
+  margin-top: 0.75rem;
+  color: var(--color-accent);
 }
 
 .chapter-content {
-  position: relative;
-  margin: 0 auto;
-  padding: 1rem;
+  padding-block: 1.5rem clamp(4rem, 9vw, 8rem);
 }
 
-.chapter p {
-  width: 50%;
-  text-align: left;
+.chapter-content p {
+  max-width: 64ch;
+  color: var(--color-text-soft);
+  font-size: 1.125rem;
+  line-height: 1.75;
 }
 
-@media (max-width: 768px) {
-  .chapter p {
-    width: 100%;
-  }
+.chapter-content p + p {
+  margin-top: 1.25rem;
+}
 
-  .chapter h2 {
-    font-size: 2rem;
-  }
+/* Les moments forts du récit */
+.chapter-content .chapter-beat {
+  max-width: 24ch;
+  margin-block: 2.5rem;
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+  text-wrap: balance;
 }

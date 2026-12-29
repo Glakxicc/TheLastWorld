@@ -1,7 +1,7 @@
 // Partie « Mon compte Minecraft », statistiques et « À compléter » du bloc Serveur.
 
 // --- Import ---
-import { formatDate, formatDateTime } from "./posts.js?v=20261223";
+import { formatDate, formatDateTime } from "./posts.js?v=20261229";
 
 const numberFormat = new Intl.NumberFormat("fr-FR");
 
@@ -21,13 +21,14 @@ export function renderMinecraft(player) {
     head.src = `https://mc-heads.net/avatar/${minecraft.uuid}/64`;
   }
   linked.hidden = !isLinked;
-  linked.textContent = minecraft.linkedAt ? `✅ Compte vérifié, lié le ${formatDate(minecraft.linkedAt)}` : "✅ Compte vérifié";
+  linked.textContent = minecraft.linkedAt ? `Compte vérifié, lié le ${formatDate(minecraft.linkedAt)}` : "Compte vérifié";
   document.querySelector("#unlink-minecraft").hidden = !isLinked;
   document.querySelector("#mc-link").hidden = isLinked;
 
   online.hidden = !stats;
   if (stats) {
-    online.textContent = stats.online ? "🟢 En jeu" : "⚫ Hors ligne";
+    online.classList.toggle("is-online", stats.online);
+    online.textContent = stats.online ? "En jeu" : "Hors ligne";
   }
 
   setStat("#stat-playtime", stats && formatPlaytime(stats.playtimeSeconds));
