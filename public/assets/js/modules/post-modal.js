@@ -1,10 +1,11 @@
-// Fenêtre qui s'agrandit depuis la publication cliquée (« Voir plus.. »)
+// Fenêtre qui s'agrandit depuis la publication cliquée (« Lire la suite »)
 
 const ZOOM_DURATION = 280;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let dialog;
 let origin;
+let animation;
 
 export function openPostModal({ title, date, dateTime, content, personal }, sourceElement) {
   dialog ??= createDialog();
@@ -32,6 +33,10 @@ function zoom(reverse) {
     return Promise.resolve();
   }
 
+  // Fermée pendant l'ouverture : on repart de l'état affiché à cet instant
+  const { transform, opacity } = getComputedStyle(dialog);
+  animation?.cancel();
+
   const from = origin.getBoundingClientRect();
   const to = dialog.getBoundingClientRect();
   const dx = from.left + from.width / 2 - (to.left + to.width / 2);
@@ -42,7 +47,7 @@ function zoom(reverse) {
     { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0 },
     { transform: "none", opacity: 1 },
   ];
-  const animation = dialog.animate(reverse ? frames.reverse() : frames, {
+  animation = dialog.animate(reverse ? [{ transform, opacity }, frames[0]] : frames, {
     duration: ZOOM_DURATION,
     easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
   });

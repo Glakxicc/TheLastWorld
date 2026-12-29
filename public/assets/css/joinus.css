@@ -1,118 +1,120 @@
-.form-container {
+.join {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  margin: 2rem;
-  padding: 2rem;
-  border: 1px solid var(--color-border-soft);
-  background: rgba(0, 0, 0, 0.35);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  align-items: start;
+  gap: 3rem clamp(2rem, 6vw, 6rem);
+  padding-block: 2.5rem 6rem;
 }
 
-/* --- Intro --- */
+/* --- Progression --- */
 
-.form-intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
+.progress-label {
+  font-family: var(--font-title);
+  font-size: 1.125rem;
 }
 
-.paragraph-box {
-  max-width: 100%;
+.progress-bar {
+  height: 6px;
+  margin: 0.6rem 0 2rem;
+  background-color: var(--color-raised);
 }
 
-.paragraph-box h2 {
+.progress-bar span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-accent);
+  transform: scaleX(0.333);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+
+/* --- Étapes --- */
+
+.form-steps {
+  overflow-x: clip;
+}
+
+.form-step {
+  min-width: 0;
   margin: 0;
-  font-size: 64px;
+  padding: 0;
+  border: 0;
 }
 
-.paragraph-box strong {
-  font-weight: 10;
-  color: var(--color-accent);
+.form-step legend {
+  padding: 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  line-height: 1.15;
 }
 
-.paragraph-box p {
-  box-sizing: border-box;
-  width: 342px;
-  max-width: 100%;
-  padding-left: 5px;
-  border-left: 1px solid var(--color-text);
-  font-size: 14px;
+.form-step legend:focus {
+  outline: none;
 }
 
-/* --- Buttons --- */
-
-#login {
-  display: inline-block;
-  padding: 10px 14px;
-  background-color: var(--color-discord);
-  color: var(--color-text);
-  font-size: 20px;
-  transition: background-color var(--transition);
-}
-
-#login:hover {
-  background-color: #4752c4;
-  color: var(--color-text);
-}
-
-.toggle,
-#send-form {
-  width: 100%;
-  height: 56px;
-  text-align: right;
-}
-
-.toggle[aria-pressed="true"] {
-  background-color: var(--color-success);
-}
-.toggle[aria-pressed="true"]:hover {
-  background-color: #25d940c6;
-}
-
-.toggle[aria-pressed="false"] {
-  background-color: var(--color-accent);
-}
-.toggle[aria-pressed="false"]:hover {
-  background-color: #ff4242dc;
-}
-
-#send-form {
-  align-self: end;
-  margin-bottom: -10px;
-  background-color: var(--color-accent);
-}
-
-#send-form:hover {
-  background-color: #ff4242dc;
-}
-
-#send-form:active,
-#send-form:disabled {
-  background-color: var(--color-success);
-}
-
-/* --- Form layout --- */
-
-form {
+.form-fields {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin-top: 1.5rem;
 }
 
-.button-container,
-.input-container {
-  display: grid;
-  gap: 21px 12px;
-  grid-template-rows: 56px 56px 56px 56px 120px 120px;
+.discord-help summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color var(--transition);
 }
 
-.button-container > :last-child {
-  grid-row: 6;
+.discord-help summary:hover {
+  color: var(--color-accent-hover);
 }
 
-.input-container {
-  grid-template-columns: 1fr 1fr;
+.discord-help ol {
+  margin: 0;
+  padding-left: 1.4rem;
+  color: var(--color-text-soft);
+}
+
+/* --- Choix facultatifs --- */
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-field);
+  transition:
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.choice:hover,
+.choice:has(input:checked) {
+  border-color: #fff;
+  background-color: var(--color-surface);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.choice input {
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.choice input:focus-visible {
+  outline: none;
 }
 
 .honeypot {
@@ -123,68 +125,111 @@ form {
   opacity: 0;
 }
 
+/* --- Bas du formulaire --- */
+
+.form-alert {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-accent);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.form-actions [type="submit"] {
+  margin-left: auto;
+}
+
 /* Information RGPD au moment de la collecte, sous les champs */
 .form-privacy {
-  grid-column: 1 / -1;
-  margin: 1.5rem 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  opacity: 0.85;
+  margin-top: 2rem;
+  color: var(--color-text-soft);
+  font-size: 1rem;
 }
 
-.form-privacy a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.form-privacy + .form-privacy {
+  margin-top: 0.75rem;
 }
 
-@media (max-width: 1100px) {
-  .form-container {
+/* --- Colonne d'aide --- */
+
+.join-aside {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.join-aside h2 {
+  font-size: 1.5rem;
+}
+
+.join-aside p {
+  margin-top: 0.6rem;
+  color: var(--color-text-soft);
+}
+
+.join-aside .btn {
+  margin-top: 1.1rem;
+}
+
+.join-aside .login-message {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+/* --- Candidature envoyée --- */
+
+.form-done h2 {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+}
+
+.form-done h2:focus {
+  outline: none;
+}
+
+.form-done > p {
+  max-width: 56ch;
+  margin-top: 1rem;
+}
+
+.form-done ol {
+  display: grid;
+  gap: 1rem;
+  max-width: 56ch;
+  margin: 1.75rem 0 2rem;
+  padding-left: 1.4rem;
+  color: var(--color-text-soft);
+}
+
+.form-done li::marker {
+  color: var(--color-accent);
+  font-family: var(--font-title);
+}
+
+@media (max-width: 960px) {
+  .join {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
   }
 }
 
-@media (max-width: 768px) {
-  .form-container {
-    margin: 1rem;
-    padding: 1rem;
-  }
-
-  .paragraph-box h2 {
-    font-size: 40px;
-  }
-
-  form {
+@media (max-width: 600px) {
+  .form-fields {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
 
-  /* « Envoyer » passe après les champs du formulaire */
-  .button-container {
-    display: contents;
+  /* L'action principale en premier sous le pouce, toute la largeur */
+  .form-actions {
+    flex-direction: column-reverse;
   }
 
-  .toggle {
-    font-size: 18px;
-  }
-
-  .input-container {
-    margin-top: 12px;
-  }
-
-  #send-form {
-    order: 1;
-    margin: 12px 0 0;
-  }
-
-  .form-privacy {
-    order: 2;
-    margin-top: 0.5rem;
-  }
-
-  .input-container {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    gap: 24px;
+  .form-actions .btn,
+  .join-aside .btn,
+  .form-done .btn {
+    width: 100%;
   }
 }

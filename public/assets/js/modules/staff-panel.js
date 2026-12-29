@@ -1,11 +1,12 @@
 // Panneau staff de « Mon espace » : les mêmes actions que le bot Discord.
 
 // --- Import ---
-import { api } from "./api.js?v=20261223";
-import { openInventoryModal } from "./inventory-modal.js?v=20261223";
-import { formatPlaytime } from "./minecraft-card.js?v=20261223";
-import { formatDate, formatDateTime } from "./posts.js?v=20261223";
-import { toast } from "./toast.js?v=20261223";
+import { api } from "./api.js?v=20261229";
+import { discordIdError, groupDigits, inlineCheck } from "./inline-check.js?v=20261229";
+import { openInventoryModal } from "./inventory-modal.js?v=20261229";
+import { formatPlaytime } from "./minecraft-card.js?v=20261229";
+import { formatDate, formatDateTime } from "./posts.js?v=20261229";
+import { toast } from "./toast.js?v=20261229";
 
 const APPLICATION_FIELDS = {
   discord: "Discord",
@@ -81,11 +82,13 @@ function setupTabs() {
 
 function setupForms() {
   const whitelistForm = panel.querySelector("#staff-whitelist-form");
+  const checkWhitelist = inlineCheck(whitelistForm, { player: discordIdError });
+  whitelistForm.elements.player.addEventListener("input", (event) => groupDigits(event.target));
   whitelistForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const input = whitelistForm.elements.player;
-    if (!input.value.trim()) return;
-    if (await run("whitelist.add", { player: input.value }, event.submitter)) {
+    if (!checkWhitelist()) return;
+    if (await run("whitelist.add", { player: input.value.replace(/\s/g, "") }, event.submitter)) {
       whitelistForm.reset();
     }
   });
@@ -93,16 +96,17 @@ function setupForms() {
   const postForm = panel.querySelector("#staff-post-form");
   const category = postForm.elements.category;
   const targetBox = panel.querySelector("#staff-post-target");
+  const checkPost = inlineCheck(postForm, {
+    title: (value) => (value ? "" : "Écrivez un titre."),
+    content: (value) => (value ? "" : "Écrivez le contenu de la publication."),
+  });
   category.addEventListener("change", () => {
     targetBox.hidden = category.value !== "membres";
   });
   postForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const { title, content, targetPlayerId } = postForm.elements;
-    if (!title.value.trim() || !content.value.trim()) {
-      toast("Le titre et le contenu sont requis.", "error");
-      return;
-    }
+    if (!checkPost()) return;
     const payload = {
       category: category.value,
       title: title.value,
@@ -265,10 +269,22 @@ function renderPlayers() {
           ),
           playerDetails(player),
         ),
-        remove,
+        el("div", { className: "player-actions" }, inventoryButton(player), remove),
       );
     }),
   );
+}
+
+/** Bouton « Inventaire » sur la ligne du joueur, dès que le serveur a envoyé son inventaire. */
+function inventoryButton(player) {
+  if (!player.minecraft.uuid || !player.inventoryUpdatedAt) return "";
+  const button = el(
+    "button",
+    { type: "button", className: "inventory-open", ariaLabel: `Voir l'inventaire de ${player.minecraft.username}` },
+    "Inventaire",
+  );
+  button.addEventListener("click", () => openInventoryModal(player, button));
+  return button;
 }
 
 /** Fiche complète d'un joueur, affichée quand on déplie sa ligne. */
@@ -303,11 +319,6 @@ function playerDetails(player) {
       }
     });
   }
-  let inventory = "";
-  if (minecraft.uuid && player.inventoryUpdatedAt) {
-    inventory = el("button", { type: "button", className: "inventory-open" }, "Voir l'inventaire");
-    inventory.addEventListener("click", () => openInventoryModal(player, inventory));
-  }
   const mcStats = stats
     ? infoList({
         "En jeu": stats.online ? "🟢 Oui" : "⚫ Non",
@@ -336,7 +347,7 @@ function playerDetails(player) {
     { className: "player-details" },
     el("section", {}, el("h4", {}, "Discord"), discord),
     el("section", {}, el("h4", {}, "Minecraft"), head, mcInfo, mcStats,
-      el("div", { className: "player-mc-actions" }, inventory, unlink)),
+      el("div", { className: "player-mc-actions" }, unlink)),
     el("section", { className: "player-details-wide" }, el("h4", {}, "Fiche personnage"), character),
   );
 }

@@ -4,9 +4,9 @@
 // un objet sans icône connue garde ses initiales sur une couleur propre à son type.
 
 // --- Import ---
-import { api } from "./api.js?v=20261223";
-import { formatDateTime } from "./posts.js?v=20261223";
-import { toast } from "./toast.js?v=20261223";
+import { api } from "./api.js?v=20261229";
+import { formatDateTime } from "./posts.js?v=20261229";
+import { toast } from "./toast.js?v=20261229";
 
 const ARMOR_SLOTS = ["Casque", "Plastron", "Jambières", "Bottes"];
 
@@ -80,15 +80,19 @@ function createDialog() {
 function render({ username, online, updatedAt, inventory }) {
   dialog.querySelector(".post-modal-title").textContent = `Inventaire de ${username}`;
   dialog.querySelector(".inventory-meta").textContent = [
-    online ? "🟢 En jeu" : "⚫ Hors ligne",
+    online ? "En jeu" : "Hors ligne",
     `État du ${formatDateTime(updatedAt)}`,
-    inventory.health != null ? `❤ ${inventory.health} / 20` : "",
-    inventory.food != null ? `🍗 ${inventory.food} / 20` : "",
+    inventory.health != null ? `Vie ${inventory.health} / 20` : "",
+    inventory.food != null ? `Faim ${inventory.food} / 20` : "",
     inventory.level != null ? `Niveau ${inventory.level}` : "",
   ].filter(Boolean).join(" · ");
 
   const detail = el("div", { className: "inventory-detail" }, el("p", { className: "hint" }, "Cliquez sur un objet pour voir son détail."));
-  const show = (item, label) => detail.replaceChildren(itemDetail(item, label));
+  const show = (item, label) => {
+    detail.replaceChildren(itemDetail(item, label));
+    // Le détail est sous les grilles : on l'amène à l'écran s'il n'y est pas
+    detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
 
   const slots = (items, count, label, extra = {}) =>
     grid(items ?? [], count, (item, slot) => label(slot), show, extra);
